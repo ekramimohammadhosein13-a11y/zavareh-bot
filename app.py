@@ -1,5 +1,6 @@
 import os
 import asyncio
+import requests
 
 from flask import Flask, request, jsonify
 
@@ -39,9 +40,16 @@ def set_webhook():
 
     webhook_url = f"{base_url}{WEBHOOK_PATH}"
 
+    # ثبت مستقیم از طریق API بله (شبیه تلگرام)
+    api_url = f"https://tapi.bale.ai/bot{TOKEN}/setWebhook"
     try:
-        result = asyncio.run(bot_module.bot.set_webhook(webhook_url))
-        return jsonify({"ok": True, "webhook": webhook_url, "result": str(result)})
+        resp = requests.get(api_url, params={"url": webhook_url}, timeout=15)
+        return jsonify({
+            "ok": resp.status_code == 200,
+            "webhook": webhook_url,
+            "status": resp.status_code,
+            "response": resp.text
+        })
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)}), 500
 
