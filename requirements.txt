@@ -1,3 +1,4 @@
-bale
+python-bale-bot
 flask
 gunicorn
+python-dotenv
